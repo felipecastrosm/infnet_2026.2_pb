@@ -12,7 +12,7 @@ do clima, meta 13.2).
 
 | | |
 |---|---|
-| **App online** | em publicação no Streamlit Community Cloud (modo demonstração) |
+| **App online** | <https://solar-viavel-pb.streamlit.app> (modo demonstração, sem instalar nada) |
 | **Código e artefatos** | <https://github.com/felipecastrosm/infnet_2026.2_pb> |
 | **Artefatos TDSP e CRISP-DM** | [Project Charter](docs/project/project_charter.md) · [Data Summary Report](docs/data_report/data_summary_report.md) · [Metodologia (CRISP-DM x TDSP)](docs/methodology.md) |
 | **Apresentação** | [Apresentação da solução](docs/apresentacao_solucao.md) (problema, solução, insights, ESG/ODS, limitações) |
@@ -198,7 +198,7 @@ SOLAR_TESTAR_LLM=1 pytest -m llm             # ponta a ponta com o modelo real (
 
 ## Deploy (Streamlit Community Cloud)
 
-A versão online roda no [Streamlit Community Cloud](https://share.streamlit.io) a partir
+A versão online (<https://solar-viavel-pb.streamlit.app>) roda no [Streamlit Community Cloud](https://share.streamlit.io) a partir
 deste repositório (branch `main`, arquivo `app.py`, Python 3.12). Cuidados que permitem o
 deploy:
 
