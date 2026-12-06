@@ -1,0 +1,4 @@
+# Caminho completo: LLM local (Qwen3-1.7B, ~4 GB) com Transformers + PyTorch.
+-r requirements.txt
+torch==2.15.0
+transformers==5.23.0
