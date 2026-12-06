@@ -511,7 +511,8 @@ explicação, e cada número do texto é conferido com os cálculos antes de apa
 
 **Por que um modelo local.** Os dados do usuário (consumo, conta de luz) não saem da máquina, não há custo por
 pergunta e o painel funciona sem internet depois do download do modelo. O Qwen3-1.7B foi escolhido no TP4
-comparando 5 modelos nas tarefas do projeto.
+comparando 5 modelos nas tarefas do projeto. Sem o modelo instalado (ou na versão online), o app usa o **modo
+demonstração**: respostas que o modelo real deu para os exemplos do app, gravadas e reproduzidas.
 
 **Eficiência.** As notícias são resumidas e classificadas uma vez, em lote, e não a cada visita; respostas
 repetidas vêm do cache; quando só há uma ação possível o agente nem consulta o modelo.

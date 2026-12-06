@@ -20,7 +20,7 @@ st.write(
     "por notícias do setor, por dados que o próprio usuário pode enviar e, desde o TP4, por um "
     "**modelo de linguagem local** que explica os números, resume notícias e responde dúvidas. Alinhado ao "
     "**ODS 7 (Energia limpa e acessível)** e, secundariamente, ao **ODS 13 (Ação contra a "
-    "mudança global do clima)**. Na versão final (TP5), um **agente de IA** escolhe as análises e recomenda se vale a pena "
+    "mudança global do clima)**. Na versão final, um **agente de IA** escolhe as análises e recomenda se vale a pena "
     "instalar, e um **chat com memória** responde as dúvidas seguintes."
 )
 
