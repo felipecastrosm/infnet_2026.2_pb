@@ -1,9 +1,13 @@
-# Data Summary Report: Solar Viável (TP5, versão final)
+# Data Summary Report: Solar Viável (entrega final)
 
 Este relatório descreve as fontes de dados do projeto, como foram coletadas, seu
 conteúdo, sua qualidade, o objetivo de uso de cada uma e, desde o TP5, **como elas foram
 integradas ao longo do ciclo completo**, da coleta à recomendação gerada pela IA (seção 11).
 
+> **O que mudou na entrega final:** novo dado derivado, as **respostas gravadas do modelo
+> real** que alimentam o modo demonstração (seção 7.5), e a linhagem (seção 11) mostra o
+> caminho dos dados também na versão online.
+>
 > **O que mudou no TP5:** dois novos dados derivados: as **54 notícias resumidas e
 > classificadas pelo LLM local em lote** (`noticias_ia.csv`, seção 7.2) e as **conversas com
 > memória** (seção 7.3); premissas externas usadas na análise de viabilidade, com fonte
@@ -285,6 +289,21 @@ algumas premissas de mercado e regulação, todas editáveis ou documentadas na 
 | Manutenção | 1% do investimento por ano | Estimativa usual de operação e manutenção |
 | Módulo | 550 W, ~2,6 m² | Módulo comercial comum |
 
+### 7.5 Respostas gravadas do modelo para o modo demonstração (entrega final)
+
+Para avaliar o app sem o PyTorch e sem os ~4 GB do modelo (feedback do TP5), as respostas
+que o **Qwen3-1.7B real** deu aos exemplos das telas foram gravadas em
+`data/llm_demonstracao/respostas_gravadas.json` por `scripts/gravar_demonstracao.py`.
+
+| Item | Conteúdo |
+|---|---|
+| Origem | API em execução com `SOLAR_LLM_MODO=gravar`, modelo carregado na GPU (MPS, float16) |
+| Pedidos | consultor do painel nas 10 capitais e com 5 perguntas prontas, sugestões do chat, 4 exemplos do assistente, resumo e sentimento das notícias, relatórios das 10 capitais |
+| Registros | 373 respostas do modelo: texto gerado (com tokens de entrada e saída e tempo) ou probabilidades das opções (decisões do agente e sentimento) |
+| Chave | hash do prompt completo, com datas AAAA-MM-DD neutralizadas para valer em outros dias |
+| Uso | `BackendDemonstracao` devolve a resposta gravada quando recebe o mesmo prompt; prompt não gravado responde 503 `resposta_nao_registrada` |
+| Qualidade | o teste `tests/test_final.py` repete parte dos pedidos contra a gravação e falha se um prompt mudar no código; `--verificar` no script repete todos |
+
 ## 8. Acesso aos dados pela API (TP3)
 
 Os dados acima são expostos pela API FastAPI (`src/api/main.py`), documentada em
@@ -361,6 +380,7 @@ diretamente: tudo passa pela API.
 | CRESESB/SunData (Selenium), 120 séries | Estação de referência por capital; 4 planos de inclinação | Geração mês a mês, dimensionamento, payback com Fio B, sazonalidade, CO₂, benchmark das 10 capitais | Fatos de cada ferramenta do agente; simulação calculada para a cidade e a potência lembradas no chat | Painel (indicadores, saldo em 25 anos, geração x consumo, panorama e mapa de calor), *Potencial de longo prazo* |
 | ABSOLAR e Canal Solar (Beautiful Soup), 54 notícias | Trechos de 220 palavras (153), texto completo | Frequência de palavras, publicações por semana | Resumo e sentimento em lote (`noticias_ia.csv`); trechos citados no chat; destaques na recomendação | Painel (aba *Setor solar com IA*), *Notícias do setor* |
 | Usuário: cidade, consumo, tarifa, objetivo, perguntas | Validação (Pydantic) | Perfil enviado às ferramentas | O objetivo orienta as decisões do agente; as perguntas atualizam a memória (fatos, resumo) | Recomendação, passos do agente e chat |
+| Respostas gravadas do modelo real (entrega final) | Hash do prompt | n/a | Reproduzidas no lugar da inferência quando o PyTorch não está instalado | Versão online e caminho leve: as mesmas telas, com aviso de modo demonstração |
 
 **Exemplo real (registrado em [docs/evidencias/chamadas_reais_api.md](../evidencias/chamadas_reais_api.md)):**
 para Curitiba, 250 kWh/mês, com a preocupação "a geração cai muito no inverno?", o agente

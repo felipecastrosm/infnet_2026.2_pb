@@ -8,14 +8,14 @@ CRISP-DM, preocupações de gestão de equipe e de infraestrutura.
 
 ## Tabela de correspondência
 
-| CRISP-DM | TDSP | Diretório no repositório | Status no TP5 (final) |
+| CRISP-DM | TDSP | Diretório no repositório | Status na entrega final |
 |---|---|---|---|
 | Business Understanding | Business Understanding | `docs/project/project_charter.md`, `docs/methodology.md` | Concluído: como dados, IA e engenharia de prompts resolvem o problema (Charter, seções 2.3, 2.4 e 12) |
 | Data Understanding | Data Acquisition and Understanding | `src/data_acquisition/`, `data/raw/`, `docs/data_report/data_summary_report.md` | Concluído: linhagem dos dados até o painel (DSR, seção 11) |
 | Data Preparation | Data Acquisition and Understanding | `src/data_processing/`, `src/repositorio.py`, `data/processed/` | Notícias enriquecidas pelo LLM em lote; simulações calculadas para o chat |
 | Modeling | Modeling | `src/data_processing/viabilidade.py`, `src/llm/` | Agente de decisão (7 ferramentas) e memória conversacional sobre o LLM local |
-| Evaluation | Modeling / Model Evaluation | `tests/`, `docs/evidencias/`, `docs/avaliacao/` | 116 testes com modelo falso + chamadas reais com o modelo carregado registradas |
-| Deployment | Deployment | `app.py`, `paginas/painel.py`, `src/api/`, `requirements.txt` | Painel final (página inicial) consumindo a API com 29 rotas |
+| Evaluation | Modeling / Model Evaluation | `tests/`, `docs/evidencias/`, `docs/avaliacao/` | 123 testes com modelo falso + chamadas reais com o modelo carregado registradas + gravação do modo demonstração conferida |
+| Deployment | Deployment | `app.py`, `paginas/painel.py`, `src/api/`, `requirements*.txt` | Painel final consumindo a API com 29 rotas; versão online (Streamlit Community Cloud) e caminho leve local com o modo demonstração |
 | (sem equivalente) | Customer Acceptance | `docs/apresentacao_solucao.md`, `docs/evidencias/` | Apresentação e argumentação da solução; validação com usuários reais fica como próximo passo |
 
 ## Como cada fase se aplica a este projeto
@@ -66,6 +66,13 @@ próxima análise entre 7 ferramentas que calculam sobre os dados coletados
 (`src/data_processing/viabilidade.py`), e no fim escreve a recomendação. Um **chat com memória**
 (janela, resumo e fatos) responde as perguntas seguintes. Tudo aparece em um **painel** que
 mostra as 5 etapas do ciclo ([Agente e memória](agente_e_memoria.md)).
+
+**Deployment na entrega final.** O caminho completo exige PyTorch e ~4 GB de modelo, o que
+dificulta avaliar a solução em outra máquina e impede o deploy gratuito na nuvem. As
+dependências foram separadas (`requirements.txt` leve e `requirements-llm.txt`) e foi criado
+o **modo demonstração**: respostas do modelo real gravadas e reproduzidas, com o resto do
+sistema rodando de verdade ([integração local, seção 3.4](llm_integracao_local.md)). Com isso
+o app foi publicado no Streamlit Community Cloud.
 
 **Customer Acceptance.** A entrega final traz a apresentação da solução
 ([apresentacao_solucao.md](apresentacao_solucao.md)), chamadas reais registradas e telas do
