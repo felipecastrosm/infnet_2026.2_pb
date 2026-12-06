@@ -96,6 +96,7 @@ Todo erro, de qualquer rota, sai no mesmo formato (`RespostaErro`):
 | 503 | `memoria_insuficiente` | falta de memória na GPU/CPU durante a inferência |
 | 503 | `falha_ao_carregar_modelo` | modelo inexistente, não baixado (modo offline) ou sem memória para carregar |
 | 503 | `modelo_desativado` | LLM desligado (`SOLAR_LLM_DESATIVADO=1`) ou PyTorch/Transformers não instalados |
+| 503 | `resposta_nao_registrada` | modo demonstração: o pedido não está entre as respostas gravadas com o modelo real |
 | 504 | `tempo_esgotado` | a geração passou de `SOLAR_LLM_TIMEOUT_S` e foi interrompida |
 
 ## Detalhes e exemplos
@@ -254,9 +255,10 @@ Resposta (`RespostaRelatorio`): `relatorio`, `estimativa` (os números de origem
 ### `GET /llm/status` e `POST /llm/carregar`
 
 `/llm/status` devolve `estado` (`nao_carregado`, `carregando`, `pronto`, `erro`,
-`desativado`), `modelo`, `dispositivo` (`cuda`, `mps` ou `cpu`), `dtype`,
+`desativado`), `modo` (`real`, `demo` ou `gravar`), `modelo`, `dispositivo` (`cuda`, `mps` ou `cpu`), `dtype`,
 `parametros_milhoes`, `tempo_carregamento_s`, memória do modelo e do processo,
-`requisicoes_atendidas`, `limites` e o `erro` da carga, se houver. `/llm/carregar`
+`requisicoes_atendidas`, `limites`, o `erro` da carga, se houver, e, no modo demonstração,
+`demonstracao` (modelo que gerou as respostas, quantas foram gravadas e os exemplos cobertos). `/llm/carregar`
 responde **202** e começa a carregar o modelo em segundo plano.
 
 ### `GET /llm/corpus` e `GET /llm/contexto`

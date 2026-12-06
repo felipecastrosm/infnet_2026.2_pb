@@ -53,10 +53,16 @@ App Streamlit ──HTTP──► API FastAPI ──► src/llm/servico.py ─�
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate              # Windows (git bash): source .venv/Scripts/activate
-pip install -r requirements-dev.txt    # inclui requirements.txt
+pip install -r requirements-llm.txt    # requirements.txt + torch e transformers
+pip install -r requirements-dev.txt    # pytest e httpx, para os testes
 ```
 
-As bibliotecas novas do TP4 (em `requirements.txt`):
+Na entrega final as dependências foram separadas em dois arquivos: `requirements.txt` é o
+**caminho leve** (app, API, coleta e modo demonstração, sem PyTorch) e
+`requirements-llm.txt` acrescenta o que roda o modelo. Assim, quem só quer avaliar o app
+não precisa baixar o PyTorch (centenas de MB) nem o modelo (~4 GB); ver a seção 3.4.
+
+As bibliotecas do LLM (em `requirements-llm.txt`):
 
 | Biblioteca | Para quê |
 |---|---|
@@ -111,10 +117,40 @@ curl -X POST http://127.0.0.1:8000/processar_texto -H "Content-Type: application
   -d '{"texto": "A fonte solar respondeu por 73% da expansão da matriz elétrica brasileira em 2026.", "tarefa": "resumo", "max_palavras": 20}'
 ```
 
+### 3.4 Modos do LLM: real, demonstração e gravação
+
+Pedido no feedback do TP5: facilitar a avaliação em outra máquina. A variável
+`SOLAR_LLM_MODO` escolhe de onde vêm as respostas do modelo:
+
+| Modo | Precisa de | O que acontece |
+|---|---|---|
+| `real` | `requirements-llm.txt` e o modelo baixado | o modelo roda na máquina (seções 3.1 a 3.3) |
+| `demo` | só `requirements.txt` | `BackendDemonstracao` devolve as respostas que o modelo real deu para o mesmo prompt, lidas de `data/llm_demonstracao/respostas_gravadas.json` |
+| `gravar` | o mesmo que `real` | roda o modelo real e grava cada resposta (`BackendGravador`) |
+| `auto` (padrão) | n/a | `real` se torch e transformers estiverem instalados, senão `demo` |
+
+Como funciona (`src/llm/gravacao.py`): o serviço de LLM conversa com um *backend* que sabe
+`gerar` texto, `pontuar` opções (a decodificação restrita do agente e do sentimento) e
+`contar_tokens`. O gravador envolve o backend real e guarda a saída de cada chamada sob o
+hash do prompt completo; o backend de demonstração procura o mesmo hash. Datas no formato
+AAAA-MM-DD são neutralizadas antes do hash, para a gravação valer em outros dias. Como o
+resto do código não muda, no modo demonstração o agente executa as mesmas ferramentas,
+segue as mesmas decisões, confere os números e guarda a memória da conversa; só a inferência
+é reproduzida. Um prompt que não foi gravado responde **503 `resposta_nao_registrada`**,
+com a sugestão de ligar o modelo real. Nenhuma resposta é inventada.
+
+A gravação (`scripts/gravar_demonstracao.py`) cobre o que as telas pedem com os valores
+iniciais: o consultor do painel nas 10 capitais e com as 5 perguntas prontas, as sugestões
+do chat, os exemplos do *Pergunte ao Solar Viável*, resumo e sentimento de todas as
+notícias e o relatório de longo prazo das 10 capitais. O teste `tests/test_final.py`
+repete parte desses pedidos contra a gravação; se um prompt mudar no código, o teste falha
+e avisa que é preciso gravar de novo.
+
 ## 4. Configuração (variáveis de ambiente)
 
 | Variável | Padrão | Efeito |
 |---|---|---|
+| `SOLAR_LLM_MODO` | `auto` | `real`, `demo` (respostas gravadas, sem PyTorch), `gravar` ou `auto` (seção 3.4) |
 | `SOLAR_LLM_MODELO` | `Qwen/Qwen3-1.7B` | modelo do Hub (ou uma pasta local com os arquivos do modelo) |
 | `SOLAR_LLM_DISPOSITIVO` | `auto` | `auto` escolhe CUDA, depois MPS, depois CPU; ou force `cuda`, `mps`, `cpu` |
 | `SOLAR_LLM_DTYPE` | `auto` | `auto` = float16 na GPU (bfloat16 em CUDA que suporta), float32 na CPU |
