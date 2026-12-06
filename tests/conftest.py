@@ -70,6 +70,8 @@ def llm():
 
     s = servico()
     config_original = s.config
+    # o backend falso faz o papel do modelo real, mesmo numa instalação leve (sem torch, modo auto = demo)
+    s.config = dataclasses.replace(config_original, modo="real")
     backend = BackendFalso()
     s.usar_backend(backend)
     tarefas.limpar_cache()
