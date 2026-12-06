@@ -2,6 +2,7 @@
 
 | Variável                     | Padrão                       | Para que serve |
 |------------------------------|------------------------------|----------------|
+| SOLAR_LLM_MODO               | auto                         | real (modelo local), demo (respostas gravadas, sem torch), gravar (real + grava) ou auto (real se torch e transformers estiverem instalados, senão demo) |
 | SOLAR_LLM_MODELO             | Qwen/Qwen3-1.7B              | modelo da HuggingFace (nome no Hub ou pasta local) |
 | SOLAR_LLM_DISPOSITIVO        | auto                         | auto, cuda, mps (GPU da Apple) ou cpu |
 | SOLAR_LLM_DTYPE              | auto                         | auto, float32, float16 ou bfloat16 |
@@ -21,6 +22,13 @@ import os
 from dataclasses import dataclass
 
 MODELO_PADRAO = "Qwen/Qwen3-1.7B"
+MODOS = ("auto", "real", "demo", "gravar")
+
+
+def bibliotecas_llm_instaladas() -> bool:
+    import importlib.util
+
+    return all(importlib.util.find_spec(m) is not None for m in ("torch", "transformers"))
 
 
 def _bool(nome: str, padrao: bool) -> bool:
@@ -33,6 +41,7 @@ def _bool(nome: str, padrao: bool) -> bool:
 @dataclass(frozen=True)
 class ConfigLLM:
     modelo: str = MODELO_PADRAO
+    modo: str = "real"
     dispositivo: str = "auto"
     dtype: str = "auto"
     timeout_s: float = 90.0
@@ -46,6 +55,7 @@ class ConfigLLM:
     def do_ambiente(cls) -> "ConfigLLM":
         return cls(
             modelo=os.environ.get("SOLAR_LLM_MODELO", MODELO_PADRAO),
+            modo=cls.resolver_modo(os.environ.get("SOLAR_LLM_MODO", "auto")),
             dispositivo=os.environ.get("SOLAR_LLM_DISPOSITIVO", "auto").lower(),
             dtype=os.environ.get("SOLAR_LLM_DTYPE", "auto").lower(),
             timeout_s=float(os.environ.get("SOLAR_LLM_TIMEOUT_S", 90)),
@@ -55,3 +65,12 @@ class ConfigLLM:
             permitir_download=_bool("SOLAR_LLM_BAIXAR", True) and not _bool("HF_HUB_OFFLINE", False),
             desativado=_bool("SOLAR_LLM_DESATIVADO", False),
         )
+
+    @staticmethod
+    def resolver_modo(pedido: str) -> str:
+        pedido = pedido.strip().lower()
+        if pedido not in MODOS:
+            raise ValueError(f"SOLAR_LLM_MODO={pedido!r} inválido; use um de {', '.join(MODOS)}.")
+        if pedido == "auto":
+            return "real" if bibliotecas_llm_instaladas() else "demo"
+        return pedido

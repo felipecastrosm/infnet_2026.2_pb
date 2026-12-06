@@ -202,6 +202,22 @@ def painel_llm(compacto: bool = False) -> dict | None:
         return None
     estado = st_llm["estado"]
     icone = ICONES_ESTADO.get(estado, "")
+    if estado == "pronto" and st_llm.get("modo") == "demo":
+        demo = st_llm.get("demonstracao") or {}
+        st.info(
+            f"**Modo demonstração:** as respostas de IA são as do **{demo.get('modelo_gravado')}**, gravadas com o modelo "
+            f"real ({demo.get('respostas', 0)} respostas). Agente, ferramentas, conferência dos números e memória rodam de "
+            "verdade; só a inferência vem da gravação. Fora dos exemplos abaixo, a IA avisa que a resposta não foi gravada. "
+            "Para usar o modelo real, veja o README (caminho completo).",
+            icon=":material/play_circle:",
+        )
+        cenarios = demo.get("cenarios") or []
+        if cenarios:
+            with st.expander("Exemplos gravados que funcionam no modo demonstração"):
+                for pagina, grupo in pd.DataFrame(cenarios).groupby("pagina", sort=False):
+                    st.markdown(f"**{pagina}**")
+                    st.markdown("\n".join(f"- {e}" for e in grupo["exemplo"]))
+        return st_llm
     if estado == "pronto":
         texto = (
             f"Modelo local **{st_llm['modelo']}** pronto · {st_llm['parametros_milhoes']:,.0f} M de parâmetros · "
@@ -244,3 +260,5 @@ def aviso_llm(exc: "api_client.ErroAPI") -> None:
         st.error(f"{mensagem}{dica}", icon=":material/error:")
     if exc.status:
         st.caption(f"HTTP {exc.status} · erro `{exc.erro}`")
+    if exc.erro == "resposta_nao_registrada":
+        st.caption("Os exemplos gravados estão listados no aviso de modo demonstração, no topo da página.")

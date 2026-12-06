@@ -29,7 +29,7 @@ class ModeloDesativado(ErroLLM):
 
     status_code = 503
     erro = "modelo_desativado"
-    sugestao = "Instale torch e transformers (requirements.txt) e não defina SOLAR_LLM_DESATIVADO."
+    sugestao = "Instale torch e transformers (requirements-llm.txt) e não defina SOLAR_LLM_DESATIVADO, ou use SOLAR_LLM_MODO=demo."
 
 
 class ModeloNaoCarregado(ErroLLM):
@@ -93,3 +93,15 @@ class FalhaNaInferencia(ErroLLM):
     status_code = 500
     erro = "falha_na_inferencia"
     sugestao = "Erro inesperado ao executar o modelo. Veja o log da API."
+
+
+class RespostaNaoRegistrada(ErroLLM):
+    """Modo demonstração: o prompt não está entre as respostas gravadas com o modelo real."""
+
+    status_code = 503
+    erro = "resposta_nao_registrada"
+    sugestao = (
+        "Use um dos exemplos gravados (veja GET /llm/status, campo demonstracao.cenarios) ou rode com o modelo "
+        "real: pip install -r requirements-llm.txt e SOLAR_LLM_MODO=real (ou um modelo menor com "
+        "SOLAR_LLM_MODELO=Qwen/Qwen2.5-0.5B-Instruct)."
+    )

@@ -232,8 +232,24 @@ class LimitesLLM(BaseModel):
     max_tokens_entrada: int
 
 
+class CenarioGravado(BaseModel):
+    pagina: str = Field(description="página do app onde o exemplo funciona")
+    exemplo: str = Field(description="o que informar ou perguntar para reproduzir a resposta gravada")
+
+
+class InfoDemonstracao(BaseModel):
+    modelo_gravado: Optional[str] = Field(None, description="modelo real que gerou as respostas")
+    dispositivo_gravacao: Optional[str] = None
+    gravado_em: Optional[str] = None
+    respostas: int = Field(description="respostas do modelo guardadas no arquivo")
+    cenarios: List[CenarioGravado] = Field(default_factory=list, description="exemplos cobertos pela gravação")
+
+
 class StatusLLM(BaseModel):
     estado: Literal["desativado", "nao_carregado", "carregando", "pronto", "erro"]
+    modo: Literal["real", "demo", "gravar"] = Field(
+        "real", description="real = modelo local; demo = respostas gravadas do modelo real, sem torch; gravar = real + grava"
+    )
     pronto: bool
     modelo: str
     dispositivo: Optional[str] = None
@@ -247,6 +263,7 @@ class StatusLLM(BaseModel):
     limites: LimitesLLM
     erro: Optional[str] = Field(None, description="motivo, se a carga falhou")
     tarefas: List[str] = Field(description="rotas que usam o modelo")
+    demonstracao: Optional[InfoDemonstracao] = Field(None, description="só no modo demo: o que foi gravado")
 
 
 class PedidoProcessarTexto(BaseModel):

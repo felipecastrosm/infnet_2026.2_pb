@@ -213,6 +213,18 @@ class BackendTransformers:
 # ---------------------------------------------------------------------------
 # Serviço (estado, fila, prazos e tradução de falhas)
 # ---------------------------------------------------------------------------
+def fabrica_padrao(config: ConfigLLM) -> Backend:
+    """Escolhe o backend pelo modo: modelo real, real com gravação ou respostas gravadas."""
+    from src.llm import gravacao
+
+    if config.modo == "demo":
+        return gravacao.BackendDemonstracao()
+    real = BackendTransformers(config)
+    if config.modo == "gravar":
+        return gravacao.BackendGravador(real, gravacao.Gravacao())
+    return real
+
+
 def _falta_de_memoria(exc: BaseException) -> bool:
     texto = str(exc).lower()
     return "out of memory" in texto or type(exc).__name__ == "OutOfMemoryError"
@@ -221,7 +233,7 @@ def _falta_de_memoria(exc: BaseException) -> bool:
 class ServicoLLM:
     def __init__(self, config: Optional[ConfigLLM] = None, fabrica: Optional[Callable[[ConfigLLM], Backend]] = None):
         self.config = config or ConfigLLM.do_ambiente()
-        self._fabrica = fabrica or BackendTransformers
+        self._fabrica = fabrica or fabrica_padrao
         self.backend: Optional[Backend] = None
         self.estado = Estado.DESATIVADO if self.config.desativado else Estado.NAO_CARREGADO
         self.erro: Optional[str] = None
@@ -295,6 +307,7 @@ class ServicoLLM:
             memoria_processo = None
         return {
             "estado": self.estado.value,
+            "modo": self.config.modo,
             "pronto": self.estado == Estado.PRONTO,
             "modelo": b.nome if b else self.config.modelo,
             "dispositivo": b.dispositivo if b else None,
@@ -311,6 +324,7 @@ class ServicoLLM:
                 "max_tokens_entrada": self.config.max_tokens_entrada,
             },
             "erro": self.erro,
+            "demonstracao": b.info() if b is not None and hasattr(b, "info") else None,
         }
 
     def info_modelo(self) -> dict:
