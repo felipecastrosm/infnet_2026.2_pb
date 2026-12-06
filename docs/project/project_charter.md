@@ -1,7 +1,11 @@
 # Project Charter: Solar Viável
 
-**Versão:** TP5, final (revisão do TP4) · **Autor:** Felipe Castro Sotto Mayor · **Disciplina:** Projeto de Bloco, Data Science e IA (Infnet)
+**Versão:** entrega final do Projeto de Bloco (revisão do TP5) · **Autor:** Felipe Castro Sotto Mayor · **Disciplina:** Projeto de Bloco, Data Science e IA (Infnet)
 
+> **O que mudou na entrega final:** metas de impacto ESG e ODS específicas e mensuráveis,
+> com o resultado alcançado (seção 4.1); caminho leve para avaliar a solução sem o modelo
+> (modo demonstração com respostas gravadas do modelo real) e versão online (seções 5 e 10).
+>
 > **O que mudou no TP5:** a solução foi consolidada em um **painel** com um **agente
 > consultor** (o LLM escolhe as análises e escreve a recomendação) e um **chat com memória**.
 > Novas seções 2.3 (como dados, IA e engenharia de prompts resolvem o problema) e 2.4
@@ -155,6 +159,40 @@ acessível e com contexto sobre o setor.
 | **(TP5)** Agente de decisão | Ferramentas sobre os dados; decisões tomadas pelo modelo | ≥ 5 ferramentas | n/a | n/a | n/a | 7 ferramentas; 5 a 7 decisões do modelo por recomendação, conforme o objetivo |
 | **(TP5)** Memória conversacional | Perguntas de acompanhamento entendidas (chamadas reais) | ≥ 80% | n/a | n/a | n/a | 3 de 3 no registro real ("e em Fortaleza?", "qual das duas tem mais sol?") |
 | **(TP5)** Painel | Etapas do ciclo visíveis e interação com a IA em uma tela | 5 etapas | n/a | n/a | n/a | 5 etapas + agente + chat + panorama + setor |
+
+### 4.1 Metas de impacto em ESG e ODS (entrega final)
+
+As metas da seção 4 medem se a solução foi construída como planejado. As desta seção medem
+**o que ela entrega para o problema de negócio**: decidir com segurança se vale a pena
+instalar energia solar. Todas são calculadas pelo próprio app sobre os dados coletados, para
+o **perfil de referência** do painel (residência com 300 kWh/mês, tarifa de R$ 0,95/kWh,
+ligação bifásica, R$ 3.000 por kWp, Fio B da Lei 14.300/2022 e degradação dos módulos), e
+podem ser conferidas em `GET /painel` e na aba *Panorama das capitais*.
+
+| Pilar / ODS | Indicador | Como é medido | Meta | Resultado |
+|---|---|---|---|---|
+| **ODS 7.1** (energia acessível), S do ESG | Tempo de retorno do investimento | payback com Fio B, ferramenta `payback` do agente | ≤ 5 anos em pelo menos 8 das 10 capitais | **10 de 10**: de 2,3 anos (Fortaleza) a 3,1 anos (Curitiba e Manaus) |
+| **ODS 7.1** | Economia líquida em 25 anos sobre o investimento | economia acumulada / investimento | ≥ 5 vezes | **7,4 a 9,9 vezes** (R$ 52,4 mil a R$ 52,8 mil para R$ 5,4 mil a R$ 7,1 mil investidos) |
+| **ODS 7.2** (renováveis na matriz) | Parte do consumo atendida por energia solar | geração anual / consumo anual | ≥ 80% | **83%** em todas as capitais (o restante é o mínimo cobrado pela distribuidora) |
+| **ODS 7.2** | Energia limpa gerada por residência | geração em 25 anos com degradação | medida e exibida em toda recomendação | **~70 MWh** em 25 anos por residência |
+| **ODS 13.2** (emissões), E do ESG | CO₂ evitado por residência | geração x fator do SIN (38,5 kg/MWh, MCTI) | medido, com fator e fonte, em 100% das recomendações | **~115 kg/ano, ~2,7 t em 25 anos**; fator e fonte nas premissas do painel |
+| **ODS 7.1** (informação para decidir), S do ESG | Esforço para obter uma recomendação | campos obrigatórios e tempo de resposta | ≤ 3 campos; ≤ 20 s | **3 campos** (cidade, consumo, tarifa); agente em **~12 s** com o modelo real |
+| **G do ESG** (transparência) | Recomendações com números conferidos | campo `verificacao` da resposta do agente | 100% | **100%** nas chamadas reais registradas; número divergente é corrigido ou sinalizado |
+| **G do ESG** | Decisões rastreáveis | passos do agente com a probabilidade de cada escolha | 100% das recomendações | **100%**: o painel mostra cada ferramenta escolhida e a probabilidade |
+| **S do ESG** (acesso à ferramenta) | Quem consegue usar a solução | requisitos para rodar | sem GPU e sem cadastro | modo demonstração **sem PyTorch** (instalação leve e versão online); modelo real em CPU ou GPU |
+| **Mercado** (contexto para a decisão) | Tom das notícias para quem quer instalar | sentimento das 54 notícias pelo LLM | acurácia ≥ 70% sobre 34 rótulos manuais | **79%**; 52% positivas e 2% negativas (fontes do próprio setor, ver DSR 7.2) |
+
+**Leitura das metas.** A solução atinge as metas econômicas (ODS 7.1) com folga: para a
+residência de referência, a energia solar se paga em até 3,1 anos em qualquer capital
+analisada. Por isso, o valor do produto está em dizer **quanto instalar e o que esperar**
+(sazonalidade no Sul, Fio B, tarifa), e não apenas "se" instalar. A meta climática (ODS 13.2) é
+de **transparência**, não de volume: com a matriz brasileira já pouco poluente, o CO₂ evitado
+por residência é pequeno (seção 12), e a solução informa isso em vez de exagerar o impacto.
+
+**Metas de adoção (fora do escopo acadêmico).** Num produto real, os indicadores seguintes
+seriam usuários que chegam à recomendação, pedidos de orçamento a partir dela e potência
+instalada pelos usuários. Não há usuários reais neste projeto, então esses números não são
+reportados.
 
 ## 5. Escopo
 
